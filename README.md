@@ -128,6 +128,37 @@ The run's code fingerprint is `608906f6839e`, the SHA-256 of `trust/*.py` and `p
 
 Reproduce it with [`notebooks/train_kaggle.ipynb`](notebooks/train_kaggle.ipynb).
 
+### Head-to-head: TRUST vs a classic CNN + LSTM detector
+
+The baseline is the common CNN-RNN design (Güera & Delp, 2018): ResNeXt-50 with an LSTM over 20 face crops, with the whole network fine-tuned. Both models were evaluated with:
+- the same split and the same 123 held-out test videos (checked in code)
+- the same face crops
+- each model's threshold tuned on validation
+
+| Same 105 test videos (79 fake / 26 real) | TRUST | CNN + LSTM baseline |
+|---|---|---|
+| ROC-AUC | **0.958** | 0.942 |
+| Accuracy | **90.5%** | 87.6% |
+| Balanced accuracy | 84.6% | **86.6%** |
+| F1 | **0.938** | 0.915 |
+| Equal error rate | 0.114 | 0.115 |
+| **Trainable weights** | **40,705** | 56,554,818 |
+
+**Result: TRUST matches a fully fine-tuned CNN + LSTM while training about 1,400× fewer weights.**
+
+![Head-to-head: ROC, metrics and trainable weights](results/dfdc_sample/baseline_cnn_lstm/comparison.png)
+
+<details><summary>Kaggle run output (provenance)</summary>
+
+![Kaggle console output of the head-to-head run](results/dfdc_sample/baseline_cnn_lstm/kaggle_console.png)
+
+</details>
+
+- **AUC difference:** +0.015 for TRUST, with a 95% paired-bootstrap interval of [−0.035, +0.067]. The interval includes zero, so this test set is too small to call a winner on accuracy.
+- **Where each is stronger:** TRUST is ahead on AUC, accuracy and F1. The baseline is slightly better on real videos (balanced accuracy).
+- **Source of truth:** [`results/dfdc_sample/baseline_cnn_lstm/`](results/dfdc_sample/baseline_cnn_lstm/) has the baseline's predictions, metrics, training history, `comparison.json` and `make_figures.py`, which rebuilds the chart.
+- **Code:** [`benchmarks/`](benchmarks/) holds the baseline and the comparison script, and [`notebooks/benchmark_kaggle.ipynb`](notebooks/benchmark_kaggle.ipynb) reproduces the run.
+
 ## Project layout
 
 ```
@@ -145,6 +176,8 @@ trust/
 app/             Streamlit demo
 notebooks/       Colab training notebook
 tests/           unit + end-to-end tests (tiny random encoder, synthetic videos)
+benchmarks/      CNN + LSTM baseline and head-to-head comparison
+results/         verified results: predictions, metrics, history, proof figures
 ```
 
 ## Research this builds on
@@ -152,6 +185,7 @@ tests/           unit + end-to-end tests (tiny random encoder, synthetic videos)
 - Yermakov, Cech, Matas, Fritz. *Deepfake Detection that Generalizes Across Benchmarks.* WACV 2026. [arXiv:2508.06248](https://arxiv.org/abs/2508.06248) (LayerNorm tuning of CLIP with L2-normalised features)
 - Shiohara, Yamasaki. *Detecting Deepfakes with Self-Blended Images.* CVPR 2022. [arXiv:2204.08376](https://arxiv.org/abs/2204.08376)
 - Radford et al. *Learning Transferable Visual Models From Natural Language Supervision (CLIP).* ICML 2021. [arXiv:2103.00020](https://arxiv.org/abs/2103.00020)
+- Güera, Delp. *Deepfake Video Detection Using Recurrent Neural Networks.* AVSS 2018 (the CNN + LSTM baseline design)
 - Li et al. *Celeb-DF: A Large-scale Challenging Dataset for DeepFake Forensics.* CVPR 2020. [Dataset](https://github.com/yuezunli/celeb-deepfakeforensics)
 
 The implementation in this repository is original. Pre-trained CLIP weights come from [openai/clip-vit-base-patch16](https://huggingface.co/openai/clip-vit-base-patch16) on Hugging Face.
