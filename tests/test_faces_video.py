@@ -30,3 +30,16 @@ def test_read_frames_spreads_samples(synthetic_video):
     assert len(frames) == 4
     brightness = [f[0, 0].mean() for f in frames]
     assert brightness == sorted(brightness) and brightness[-1] > brightness[0] + 100
+
+
+def test_detection_on_downscaled_frame_maps_box_back():
+    cropper = FaceCropper(size=64, detect_width=640)
+
+    class FakeCascade:
+        def detectMultiScale(self, gray, **kw):
+            assert gray.shape[1] == 640          # 1920-wide frame was downscaled 3x
+            return [(100, 50, 60, 60)]
+
+    cropper._detector = FakeCascade()
+    box = cropper.detect(np.zeros((1080, 1920, 3), np.uint8))
+    assert box == Box(300, 150, 180, 180)

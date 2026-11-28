@@ -46,7 +46,8 @@ def test_train_then_evaluate(tmp_path, monkeypatch):
 
     out = tmp_path / "run"
     train.main(["--manifest", str(csv), "--cache", str(tmp_path / "cache"), "--out", str(out),
-                "--frames", "3", "--epochs", "2", "--batch", "2", "--workers", "0"])
+                "--frames", "3", "--epochs", "2", "--batch", "2", "--workers", "0",
+                "--extract-workers", "1"])
     assert (out / "best.pt").exists()
     history = json.loads((out / "history.json").read_text())
     assert len(history) == 2 and all(np.isfinite(h["train_loss"]) for h in history)
@@ -60,3 +61,14 @@ def test_train_then_evaluate(tmp_path, monkeypatch):
     assert metrics["threshold"] == extra["threshold"]
     assert sum(metrics["confusion_matrix"].values()) == len(
         [line for line in csv.read_text().splitlines()[1:] if line.endswith(",val")])
+
+
+def test_parallel_face_cache_matches_sequential(tmp_path):
+    from trust.data import VideoItem, cache_faces
+    vids = []
+    for i in range(3):
+        _video(tmp_path / f"v{i}.avi", i)
+        vids.append(VideoItem(str(tmp_path / f"v{i}.avi"), i % 2, "train"))
+    seq = cache_faces(vids, tmp_path / "c1", frames=3, size=32, workers=1)
+    par = cache_faces(vids, tmp_path / "c2", frames=3, size=32, workers=2)
+    assert [(p.name, lab) for p, lab, _ in seq] == [(p.name, lab) for p, lab, _ in par]

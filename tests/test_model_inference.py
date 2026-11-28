@@ -22,7 +22,7 @@ def test_forward_shape_and_gradients(tiny_model):
     logits = tiny_model(x)
     assert logits.shape == (3,)
     logits.sum().backward()
-    frozen = tiny_model.encoder.encoder.layers[0].self_attn.q_proj.weight
+    frozen = next(p for n, p in tiny_model.named_parameters() if n.endswith("layers.0.self_attn.q_proj.weight"))
     assert frozen.grad is None
 
 
