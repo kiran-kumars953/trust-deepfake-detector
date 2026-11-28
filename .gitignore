@@ -13,7 +13,8 @@ venv/
 data/
 cache/
 checkpoints/
-results/
+/results/*
+!/results/dfdc_sample/
 *.pt
 *.pth
 *.ckpt

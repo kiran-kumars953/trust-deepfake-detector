@@ -45,12 +45,12 @@ flowchart LR
 git clone https://github.com/kiran-kumars953/trust-deepfake-detector.git
 cd trust-deepfake-detector
 pip install -e ".[app,dev]"
-pytest -q                       # 20 tests, no GPU or downloads needed
+pytest -q                       # 24 tests, no GPU or downloads needed
 ```
 
 ### 1. Build a manifest
 
-Put videos in `real/` and `fake/` folders, or point at an unzipped Celeb-DF-v2 folder directly:
+Put videos in `real/` and `fake/` folders, or point at an unzipped Celeb-DF-v2 or DFDC folder directly. For DFDC, each fake is kept in the same split as its source video, so test faces are never seen in training:
 
 ```bash
 python -m trust.manifest data/Celeb-DF-v2 \
@@ -64,7 +64,10 @@ python -m trust.train --manifest manifest.csv --cache cache/ --out runs/exp1 \
     --frames 16 --epochs 10 --batch 32 --sbi 0.3
 ```
 
-No GPU? Open [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb) in Google Colab on a free T4.
+No GPU? Two free options:
+
+- [`notebooks/train_kaggle.ipynb`](notebooks/train_kaggle.ipynb): Kaggle GPU with the DFDC sample videos built in, nothing to download. It ends with a proof cell (GPU, code commit, metrics, ROC curve, confusion matrix).
+- [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb): Colab T4 with Celeb-DF-v2.
 
 ### 3. Evaluate on the held-out test split
 
@@ -94,7 +97,36 @@ Upload a video and see the verdict, the fake probability and a per-frame score c
 
 ## Results
 
-Results will be published here from `results/metrics.json` after the full Celeb-DF-v2 training run. Every number will come from the held-out test split, with the threshold chosen on validation.
+Measured on 28 Nov 2026 on a Kaggle T4 GPU, using the 400-video sample of the [Deepfake Detection Challenge (DFDC)](https://www.kaggle.com/competitions/deepfake-detection-challenge). The test split is held out: every fake is kept in the same split as the real video it was made from, so the model never sees a test face during training. The decision threshold was picked on the validation split, never on test.
+
+| Metric (123 held-out test videos) | Value |
+|---|---|
+| **ROC-AUC** | **0.959** |
+| **Accuracy** | **90.7%** (97 / 107 videos with a detected face) |
+| Precision / Recall (FAKE) | 91.7% / 96.3% |
+| F1 | 0.939 |
+| Balanced accuracy | 85.2% |
+| Equal error rate | 11.1% |
+| Videos with no detected face | 16 of 123 (reported as `NO_FACE`, not counted as correct) |
+
+![TRUST proof: ROC, confusion matrix and training curve](results/dfdc_sample/proof.png)
+
+**Source of truth** is in [`results/dfdc_sample/`](results/dfdc_sample/):
+- `predictions.csv`: the verdict and score for every test video
+- `metrics.json`: the numbers in the table
+- `history.json`: validation AUC and accuracy for each epoch
+- `make_figures.py`: rebuilds `proof.png` from those files
+- `kaggle_console.png`: the run's own output on Kaggle
+
+The run's code fingerprint is `608906f6839e`, the SHA-256 of `trust/*.py` and `pyproject.toml`.
+
+**Read these numbers honestly:**
+- **Small test set.** It has 107 scored videos, so one video is worth about one point of accuracy. Treat them as an early signal, not a benchmark.
+- **Class imbalance.** About 75% of the test videos are fake, so balanced accuracy (85.2%) is the fairer single number. Most errors are real videos flagged as fake (7 of 27).
+- **Missed faces.** The face detector missed every frame in 16 videos. If those count as errors, accuracy is 78.9%.
+- **Next step.** Train on the full Celeb-DF-v2 or FaceForensics++ with [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb).
+
+Reproduce it with [`notebooks/train_kaggle.ipynb`](notebooks/train_kaggle.ipynb).
 
 ## Project layout
 
