@@ -1,0 +1,40 @@
+{
+  "videos_compared": 105,
+  "fake": 79,
+  "real": 26,
+  "TRUST (CLIP ViT-B/16, LayerNorm-tuned)": {
+    "auc": 0.9581304771178188,
+    "accuracy": 0.9047619047619048,
+    "balanced_accuracy": 0.8463972736124634,
+    "f1": 0.9382716049382716,
+    "eer": 0.11392405063291139,
+    "confusion_matrix": {
+      "tp": 76,
+      "tn": 19,
+      "fp": 7,
+      "fn": 3
+    },
+    "threshold": 0.7864188700914383
+  },
+  "Baseline (ResNeXt-50 + LSTM, full fine-tune)": {
+    "auc": 0.942064264849075,
+    "accuracy": 0.8761904761904762,
+    "balanced_accuracy": 0.8661148977604674,
+    "f1": 0.9150326797385621,
+    "eer": 0.11538461538461539,
+    "confusion_matrix": {
+      "tp": 70,
+      "tn": 22,
+      "fp": 4,
+      "fn": 9
+    },
+    "threshold": 0.2575027346611023
+  },
+  "auc_difference_trust_minus_baseline": {
+    "mean": 0.01541007536384281,
+    "ci95": [
+      -0.03450361433364882,
+      0.06700900876232191
+    ]
+  }
+}
