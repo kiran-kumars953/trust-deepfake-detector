@@ -19,28 +19,34 @@ def sample_indices(total: int, n: int) -> list[int]:
 
 
 def read_frames(path: str | Path, n: int) -> list[np.ndarray]:
-    """Read `n` evenly spaced BGR frames from a video file."""
+    """Read `n` evenly spaced BGR frames from a video file.
+
+    Frames are read sequentially with grab()/retrieve(): seeking in long-GOP H.264 decodes from the
+    previous keyframe on every seek, which is several times slower than one sequential pass.
+    """
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         raise FileNotFoundError(f"Cannot open video: {path}")
     try:
         total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-        frames: list[np.ndarray] = []
-        if total > 0:
-            for idx in sample_indices(total, n):
-                cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
-                ok, frame = cap.read()
-                if ok:
-                    frames.append(frame)
-        if not frames:  # some containers report no frame count: fall back to a full read
-            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+        if total <= 0:  # some containers report no frame count: decode everything, then sample
             allf = []
             while True:
                 ok, frame = cap.read()
                 if not ok:
                     break
                 allf.append(frame)
-            frames = [allf[i] for i in sample_indices(len(allf), n)]
+            return [allf[i] for i in sample_indices(len(allf), n)]
+        wanted = set(sample_indices(total, n))
+        last = max(wanted)
+        frames: list[np.ndarray] = []
+        for idx in range(last + 1):
+            if not cap.grab():
+                break
+            if idx in wanted:
+                ok, frame = cap.retrieve()
+                if ok:
+                    frames.append(frame)
         return frames
     finally:
         cap.release()

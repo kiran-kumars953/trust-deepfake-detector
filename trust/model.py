@@ -28,7 +28,7 @@ class TrustDetector(nn.Module):
 
     @classmethod
     def from_pretrained(cls, name: str = DEFAULT_ENCODER) -> TrustDetector:
-        return cls(CLIPVisionModel.from_pretrained(name))
+        return cls(CLIPVisionModel.from_pretrained(name, use_safetensors=True))
 
     @classmethod
     def from_config(cls, config: CLIPVisionConfig) -> TrustDetector:

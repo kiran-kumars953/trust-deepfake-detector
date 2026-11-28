@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import multiprocessing
+import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,20 +42,38 @@ def read_manifest(csv_path: str | Path, split: str | None = None) -> list[VideoI
     return items
 
 
-def cache_faces(items: list[VideoItem], cache_dir: str | Path, frames: int, size: int = 224) -> list[tuple[Path, int, str]]:
-    """Extract face crops for every video once; return (png_path, label, video_path) rows."""
+def _cache_one(job: tuple[str, str, int, int]) -> None:
+    video, vdir, frames, size = job
+    vdir = Path(vdir)
+    if vdir.exists() and any(vdir.glob("*.png")):
+        return
+    vdir.mkdir(parents=True, exist_ok=True)
+    cv2.setNumThreads(1)
+    for i, face in enumerate(face_crops(video, frames, FaceCropper(size=size))):
+        cv2.imwrite(str(vdir / f"{i:03d}.png"), cv2.cvtColor(face, cv2.COLOR_RGB2BGR))
+
+
+def cache_faces(items: list[VideoItem], cache_dir: str | Path, frames: int, size: int = 224,
+                workers: int = 1) -> list[tuple[Path, int, str]]:
+    """Extract face crops for every video once (in parallel when workers > 1); return (png, label, video) rows."""
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    cropper = FaceCropper(size=size)
+    dirs = [cache_dir / hashlib.sha1(f"{it.path}|{frames}|{size}".encode()).hexdigest()[:16] for it in items]
+    jobs = [(str(it.path), str(d), frames, size) for it, d in zip(items, dirs, strict=True)]
+    t0, step = time.time(), max(1, len(jobs) // 10)
+    if workers > 1:
+        with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+            for i, _ in enumerate(pool.map(_cache_one, jobs), 1):
+                if i % step == 0 or i == len(jobs):
+                    print(f"  faces: {i}/{len(jobs)} videos ({time.time() - t0:.0f}s)", flush=True)
+    else:
+        for i, job in enumerate(jobs, 1):
+            _cache_one(job)
+            if len(jobs) >= 10 and (i % step == 0 or i == len(jobs)):
+                print(f"  faces: {i}/{len(jobs)} videos ({time.time() - t0:.0f}s)", flush=True)
     rows = []
-    for item in items:
-        key = hashlib.sha1(f"{item.path}|{frames}|{size}".encode()).hexdigest()[:16]
-        vdir = cache_dir / key
-        if not vdir.exists() or not any(vdir.glob("*.png")):
-            vdir.mkdir(exist_ok=True)
-            for i, face in enumerate(face_crops(item.path, frames, cropper)):
-                cv2.imwrite(str(vdir / f"{i:03d}.png"), cv2.cvtColor(face, cv2.COLOR_RGB2BGR))
-        rows += [(p, item.label, item.path) for p in sorted(vdir.glob("*.png"))]
+    for it, d in zip(items, dirs, strict=True):
+        rows += [(p, it.label, it.path) for p in sorted(d.glob("*.png"))]
     return rows
 
 

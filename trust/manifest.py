@@ -8,6 +8,8 @@ Expected layout (any nesting below the class folders is fine):
     DATA/Celeb-real, DATA/YouTube-real      Celeb-DF-v2 layout, used as-is
     DATA/Celeb-synthesis
 
+    DATA/metadata.json + DATA/*.mp4         DFDC layout (labels read from metadata.json)
+
 Celeb-DF-v2 users can pass --test-list List_of_testing_videos.txt so the
 official test split is used; everything else is split into train/val.
 """
@@ -15,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import random
 from pathlib import Path
 
@@ -22,7 +25,20 @@ VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
 CLASS_DIRS = {0: ("real", "Celeb-real", "YouTube-real"), 1: ("fake", "Celeb-synthesis")}
 
 
+def groups_from_metadata(root: Path) -> dict[str, str]:
+    """DFDC: map every video to its source video, so a fake and its original share a split."""
+    meta = root / "metadata.json"
+    if not meta.exists():
+        return {}
+    return {name: info.get("original") or name for name, info in json.loads(meta.read_text()).items()}
+
+
 def collect(root: Path) -> list[tuple[Path, int]]:
+    meta = root / "metadata.json"
+    if meta.exists():  # DFDC: {"abc.mp4": {"label": "FAKE"|"REAL", "original": ...}, ...}
+        labels = json.loads(meta.read_text())
+        return [(root / name, 1 if info["label"].upper() == "FAKE" else 0)
+                for name, info in sorted(labels.items()) if (root / name).exists()]
     rows = []
     for label, subs in CLASS_DIRS.items():
         for sub in subs:
@@ -44,15 +60,22 @@ def load_test_list(path: Path) -> set[str]:
 def build(root: Path, val: float = 0.1, test: float = 0.15, test_list: Path | None = None, seed: int = 42):
     rows = collect(root)
     fixed_test = load_test_list(test_list) if test_list else None
+    group_of = groups_from_metadata(root)
     rng = random.Random(seed)
+    group_split: dict[str, str] = {}
     out = []
     for path, label in rows:
-        if fixed_test is not None:
-            split = "test" if path.name in fixed_test else ("val" if rng.random() < val else "train")
-        else:
+        if fixed_test is not None and path.name in fixed_test:
+            out.append((str(path), label, "test"))
+            continue
+        group = group_of.get(path.name, path.name)
+        if group not in group_split:
             r = rng.random()
-            split = "test" if r < test else ("val" if r < test + val else "train")
-        out.append((str(path), label, split))
+            if fixed_test is not None:
+                group_split[group] = "val" if r < val else "train"
+            else:
+                group_split[group] = "test" if r < test else ("val" if r < test + val else "train")
+        out.append((str(path), label, group_split[group]))
     return out
 
 

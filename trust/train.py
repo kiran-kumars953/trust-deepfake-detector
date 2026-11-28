@@ -55,7 +55,8 @@ def main(argv=None):
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--sbi", type=float, default=0.3, help="chance a real training face becomes a self-blended fake")
-    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=2, help="DataLoader workers")
+    ap.add_argument("--extract-workers", type=int, default=4, help="parallel processes for face extraction")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args(argv)
 
@@ -68,8 +69,10 @@ def main(argv=None):
     size = model.encoder.config.image_size
     print(f"Trainable parameters: {model.trainable_fraction():.4%} of the model")
 
-    train_rows = cache_faces(read_manifest(args.manifest, "train"), args.cache, args.frames, size)
-    val_rows = cache_faces(read_manifest(args.manifest, "val"), args.cache, args.frames, size)
+    t0 = time.time()
+    train_rows = cache_faces(read_manifest(args.manifest, "train"), args.cache, args.frames, size, args.extract_workers)
+    val_rows = cache_faces(read_manifest(args.manifest, "val"), args.cache, args.frames, size, args.extract_workers)
+    print(f"Cached {len(train_rows)} train and {len(val_rows)} val face crops in {time.time() - t0:.0f}s", flush=True)
     train_dl = DataLoader(FaceDataset(train_rows, size, train=True, sbi_prob=args.sbi, seed=args.seed),
                           batch_size=args.batch, shuffle=True, num_workers=args.workers, drop_last=True)
     val_dl = DataLoader(FaceDataset(val_rows, size), batch_size=args.batch, num_workers=args.workers)
@@ -100,7 +103,7 @@ def main(argv=None):
         entry = {"epoch": epoch, "train_loss": total / max(1, len(train_dl)), "val": report, "secs": round(time.time() - t0, 1)}
         history.append(entry)
         print(f"epoch {epoch}: loss {entry['train_loss']:.4f}  val AUC {report['auc']:.4f}  "
-              f"val acc {report['accuracy']:.4f} @ threshold {report['threshold']:.3f}")
+              f"val acc {report['accuracy']:.4f} @ threshold {report['threshold']:.3f}", flush=True)
         if report["auc"] > best_auc:
             best_auc = report["auc"]
             extra = {"epoch": epoch, "val": report, "frames": args.frames, "threshold": report["threshold"]}
