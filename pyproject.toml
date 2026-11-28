@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trust-deepfake"
+version = "1.0.0"
+description = "Deepfake video detection with a parameter-efficient CLIP vision encoder"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.2",
+  "transformers>=4.44",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.8,<5",
+  "Pillow>=10",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.36"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+trust-train = "trust.train:main"
+trust-evaluate = "trust.evaluate:main"
+trust-predict = "trust.predict:main"
+trust-manifest = "trust.manifest:main"
+
+[tool.setuptools.packages.find]
+include = ["trust*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

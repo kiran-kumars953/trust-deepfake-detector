@@ -1,0 +1,6 @@
+torch>=2.2
+transformers>=4.44
+numpy>=1.26
+opencv-python-headless>=4.8,<5
+Pillow>=10
+tqdm>=4.66
