@@ -12,6 +12,18 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
 
+<p>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" height="44" alt="Python" title="Python" />&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" height="44" alt="PyTorch" title="PyTorch" />&nbsp;
+  <img src="https://huggingface.co/front/assets/huggingface_logo.svg" height="44" alt="Hugging Face Transformers" title="Hugging Face Transformers" />&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opencv/opencv-original.svg" height="44" alt="OpenCV" title="OpenCV" />&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" height="44" alt="NumPy" title="NumPy" />&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/streamlit/streamlit-original.svg" height="44" alt="Streamlit" title="Streamlit" />&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" height="44" alt="Jupyter" title="Jupyter" />&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kaggle/kaggle-original.svg" height="44" alt="Kaggle" title="Kaggle" />&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/githubactions/githubactions-original.svg" height="44" alt="GitHub Actions" title="GitHub Actions" />&nbsp;
+</p>
+
 | **91.9%** | **0.968** | **0 / 123** | **~550×** |
 |:---:|:---:|:---:|:---:|
 | accuracy on all 123 held-out<br>DFDC test videos | ROC-AUC on the 107 test<br>videos v1 also scored | test videos where no<br>face was found (v1: 16) | fewer trained weights than<br>a CNN + LSTM baseline |
