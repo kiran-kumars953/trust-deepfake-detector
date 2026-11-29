@@ -4,14 +4,6 @@
 
 **Flags deepfake videos with a CLIP vision transformer while training less than 0.05% of its weights.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/kiran-kumars953/trust-deepfake-detector/ci.yml?branch=main&logo=githubactions&logoColor=white&label=CI)](https://github.com/kiran-kumars953/trust-deepfake-detector/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
-![Hugging Face](https://img.shields.io/badge/CLIP-ViT--B%2F16%20%7C%20L%2F14-FFD21E?logo=huggingface&logoColor=FFD21E)
-![OpenCV](https://img.shields.io/badge/OpenCV-YuNet-5C3EE8?logo=opencv&logoColor=white)
-[![Kaggle](https://img.shields.io/badge/Kaggle-notebooks-20BEFF?logo=kaggle&logoColor=white)](notebooks/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-
 | **91.9%** | **0.968** | **0 / 123** | **~550×** |
 |:---:|:---:|:---:|:---:|
 | accuracy on all 123 held-out<br>DFDC test videos | ROC-AUC on the 107 test<br>videos v1 also scored | test videos where no<br>face was found (v1: 16) | fewer trained weights than<br>a CNN + LSTM baseline |
