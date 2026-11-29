@@ -11,6 +11,7 @@ import streamlit as st
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trust.faces import use_detector  # noqa: E402
 from trust.inference import predict_video  # noqa: E402
 from trust.model import load_checkpoint  # noqa: E402
 
@@ -25,6 +26,7 @@ def parse_args():
 def get_model(path: str):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, extra = load_checkpoint(path, device)
+    use_detector((extra or {}).get("detector", "haar"))
     return model, extra, device
 
 
