@@ -1,6 +1,7 @@
-"""Compare TRUST and the CNN+LSTM baseline on the videos both models scored.
+"""Compare two runs on the videos both scored: paired metrics plus a bootstrap CI on the AUC difference.
 
     python benchmarks/compare.py results/dfdc_sample runs/baseline --out results/dfdc_sample/comparison
+    python benchmarks/compare.py runs/new runs/old --names "TRUST v2" "TRUST v1" --out cmp_v2_v1
 """
 import argparse
 import csv
@@ -28,6 +29,8 @@ def main(argv=None):
     ap.add_argument("trust_dir")
     ap.add_argument("baseline_dir")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--names", nargs=2, default=["TRUST (CLIP ViT-B/16, LayerNorm-tuned)",
+                                                 "Baseline (ResNeXt-50 + LSTM, full fine-tune)"])
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -39,8 +42,7 @@ def main(argv=None):
     assert all(t[v][0] == b[v][0] for v in common), "label mismatch between runs"
     y = [t[v][0] for v in common]
     res = {"videos_compared": len(common), "fake": int(sum(y)), "real": len(y) - int(sum(y))}
-    models = (("TRUST (CLIP ViT-B/16, LayerNorm-tuned)", t, tm),
-              ("Baseline (ResNeXt-50 + LSTM, full fine-tune)", b, bm))
+    models = ((a.names[0], t, tm), (a.names[1], b, bm))
     for name, preds, m in models:
         r = classification_report(y, [preds[v][1] for v in common], m["threshold"])
         tp, tn = r["confusion_matrix"]["tp"], r["confusion_matrix"]["tn"]
@@ -69,9 +71,10 @@ def main(argv=None):
         ba = classification_report(yt[i], sb[i])["auc"]
         diffs.append(ta - ba)
     lo, hi = np.percentile(diffs, [2.5, 97.5])
-    res["auc_difference_trust_minus_baseline"] = {"mean": float(np.mean(diffs)), "ci95": [float(lo), float(hi)]}
+    key = "auc_difference_trust_minus_baseline" if a.names == ap.get_default("names") else "auc_difference_first_minus_second"
+    res[key] = {"mean": float(np.mean(diffs)), "ci95": [float(lo), float(hi)]}
     (out / "comparison.json").write_text(json.dumps(res, indent=2))
-    print(f"AUC difference (TRUST - baseline): {np.mean(diffs):+.3f}, 95% bootstrap CI [{lo:+.3f}, {hi:+.3f}]")
+    print(f"AUC difference ({a.names[0]} - {a.names[1]}): {np.mean(diffs):+.3f}, 95% bootstrap CI [{lo:+.3f}, {hi:+.3f}]")
 
 
 if __name__ == "__main__":
