@@ -1,26 +1,40 @@
+<div align="center">
+
 # TRUST: Deepfake Video Detection
 
-[![CI](https://github.com/kiran-kumars953/trust-deepfake-detector/actions/workflows/ci.yml/badge.svg)](https://github.com/kiran-kumars953/trust-deepfake-detector/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
-![Hugging Face](https://img.shields.io/badge/Transformers-CLIP%20ViT--B%2F16-FFD21E?logo=huggingface&logoColor=black)
-![License](https://img.shields.io/badge/License-MIT-green)
+**Flags deepfake videos with a CLIP vision transformer while training less than 0.05% of its weights.**
+
+[![CI](https://img.shields.io/github/actions/workflow/status/kiran-kumars953/trust-deepfake-detector/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/kiran-kumars953/trust-deepfake-detector/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F16%20%7C%20ViT--L%2F14-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
+![OpenCV](https://img.shields.io/badge/OpenCV-YuNet-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge)
+
+| **91.9%** | **0.968** | **0 / 123** | **~550×** |
+|:---:|:---:|:---:|:---:|
+| accuracy on all 123 held-out<br>DFDC test videos | ROC-AUC on the 107 test<br>videos v1 also scored | test videos where no<br>face was found (v1: 16) | fewer trained weights than<br>a CNN + LSTM baseline |
+
+</div>
+
+![TRUST v2 vs v1 vs CNN + LSTM baseline on the same held-out test videos](results/dfdc_sample/v2/proof_v2.png)
+
+<sub>Measured once on a held-out test split after picking the model on validation only, on a Kaggle T4 GPU. Every number is rebuilt from the per-video files in [`results/`](results/dfdc_sample/v2/). Caveats are in [Results](#results).</sub>
+
+## What it does
 
 TRUST tells you whether a face video is **REAL** or a **deepfake**. It samples frames, finds the face, scores each crop with a CLIP vision transformer, and combines the frame scores into one verdict for the whole video.
 
-Most deepfake detectors fine-tune a whole CNN and then fail on fakes made by methods they never saw. TRUST follows recent research that does the opposite: keep a large pre-trained encoder frozen and tune only its **LayerNorm** layers. That is **40,705 trainable weights, 0.047% of the 85.8M-parameter model**. It also adds **self-blended fakes** during training, so the model learns blending artifacts in general rather than one generator's fingerprint.
-
-<p>
-  <img src="https://skillicons.dev/icons?i=python,pytorch,opencv,githubactions" height="40" alt="Python, PyTorch, OpenCV, GitHub Actions" />
-</p>
+Most deepfake detectors fine-tune a whole CNN and then fail on fakes made by methods they never saw. TRUST follows recent research that does the opposite: keep a large pre-trained encoder frozen and tune only its **LayerNorm** layers. That is **40,705 trainable weights (0.047%) with ViT-B/16, or 103,425 (0.034%) with ViT-L/14**. It also adds **self-blended fakes** during training, so the model learns blending artifacts in general rather than one generator's fingerprint.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     V[Video] --> S[Sample N frames<br/>evenly]
-    S --> F[Detect face<br/>square crop + margin]
-    F --> E[CLIP ViT-B/16<br/>LayerNorm-tuned]
+    S --> F[Detect face<br/>YuNet, square crop]
+    F --> E[CLIP ViT-B/16 or L/14<br/>LayerNorm-tuned]
     E --> N[L2-normalise<br/>features]
     N --> H[Linear head<br/>P fake per frame]
     H --> A[Aggregate<br/>mean / median / top-25%]
@@ -31,7 +45,7 @@ flowchart LR
 
 | Design choice | Why |
 |---|---|
-| **CLIP ViT-B/16 encoder** | Pre-trained on 400M image-text pairs, so its features are general and not tied to one deepfake generator |
+| **CLIP ViT encoder (B/16 or L/14)** | Pre-trained on 400M image-text pairs, so its features are general and not tied to one deepfake generator |
 | **LayerNorm-only tuning** | Keeps the general features intact; reported to generalise across datasets better than full fine-tuning |
 | **L2-normalised features + scaled linear head** | Puts features on a hypersphere, which stabilises training of a small head |
 | **Self-Blended Images (SBI)** | Turns real faces into synthetic fakes (a colour/shape-altered copy of a face blended onto itself through a soft mask), so the model learns blend boundaries instead of memorising one generator |
