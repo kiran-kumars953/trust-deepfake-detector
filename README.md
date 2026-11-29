@@ -28,6 +28,22 @@ TRUST tells you whether a face video is **REAL** or a **deepfake**. It samples f
 
 Most deepfake detectors fine-tune a whole CNN and then fail on fakes made by methods they never saw. TRUST follows recent research that does the opposite: keep a large pre-trained encoder frozen and tune only its **LayerNorm** layers. That is **40,705 trainable weights (0.047%) with ViT-B/16, or 103,425 (0.034%) with ViT-L/14**. It also adds **self-blended fakes** during training, so the model learns blending artifacts in general rather than one generator's fingerprint.
 
+## Tech stack
+
+<table align="center">
+  <tr>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" width="40" height="40" alt="Python" /><br><b>Python</b><br><sub>core language</sub></td>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" width="40" height="40" alt="PyTorch" /><br><b>PyTorch</b><br><sub>training &amp; inference</sub></td>
+    <td align="center" width="96"><img src="https://huggingface.co/front/assets/huggingface_logo.svg" width="40" height="40" alt="Hugging Face" /><br><b>Hugging Face</b><br><sub>CLIP ViT encoder</sub></td>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opencv/opencv-original.svg" width="40" height="40" alt="OpenCV" /><br><b>OpenCV</b><br><sub>YuNet face detection</sub></td>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" width="40" height="40" alt="NumPy" /><br><b>NumPy</b><br><sub>metrics &amp; bootstrap CIs</sub></td>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/streamlit/streamlit-original.svg" width="40" height="40" alt="Streamlit" /><br><b>Streamlit</b><br><sub>web demo</sub></td>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" width="40" height="40" alt="Jupyter" /><br><b>Jupyter</b><br><sub>training notebooks</sub></td>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kaggle/kaggle-original.svg" width="40" height="40" alt="Kaggle" /><br><b>Kaggle</b><br><sub>T4 GPU runs, DFDC data</sub></td>
+    <td align="center" width="96"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/githubactions/githubactions-original.svg" width="40" height="40" alt="GitHub Actions" /><br><b>GitHub Actions</b><br><sub>CI: tests + lint</sub></td>
+  </tr>
+</table>
+
 ## How it works
 
 ```mermaid
