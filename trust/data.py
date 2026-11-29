@@ -19,7 +19,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
-from .faces import FaceCropper
+from .faces import FaceCropper, detector_name
 from .model import CLIP_MEAN, CLIP_STD
 from .sbi import self_blend
 from .video import face_crops
@@ -58,7 +58,8 @@ def cache_faces(items: list[VideoItem], cache_dir: str | Path, frames: int, size
     """Extract face crops for every video once (in parallel when workers > 1); return (png, label, video) rows."""
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    dirs = [cache_dir / hashlib.sha1(f"{it.path}|{frames}|{size}".encode()).hexdigest()[:16] for it in items]
+    det = detector_name()
+    dirs = [cache_dir / hashlib.sha1(f"{it.path}|{frames}|{size}|{det}".encode()).hexdigest()[:16] for it in items]
     jobs = [(str(it.path), str(d), frames, size) for it, d in zip(items, dirs, strict=True)]
     t0, step = time.time(), max(1, len(jobs) // 10)
     if workers > 1:

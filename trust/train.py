@@ -17,6 +17,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from .data import FaceDataset, cache_faces, read_manifest
+from .faces import use_detector
 from .metrics import aggregate, best_threshold, classification_report
 from .model import DEFAULT_ENCODER, TrustDetector, save_checkpoint
 
@@ -57,8 +58,11 @@ def main(argv=None):
     ap.add_argument("--sbi", type=float, default=0.3, help="chance a real training face becomes a self-blended fake")
     ap.add_argument("--workers", type=int, default=2, help="DataLoader workers")
     ap.add_argument("--extract-workers", type=int, default=4, help="parallel processes for face extraction")
+    ap.add_argument("--detector", default="auto", choices=["auto", "yunet", "haar"], help="face detector")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args(argv)
+    detector = use_detector(args.detector)
+    print(f"Face detector: {detector}", flush=True)
 
     torch.manual_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -95,9 +99,11 @@ def main(argv=None):
                 loss = loss_fn(model(x), y)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
+            scale = scaler.get_scale()
             scaler.step(opt)
             scaler.update()
-            sched.step()
+            if scaler.get_scale() >= scale:  # the scaler skips the update on overflow; keep the schedule in step
+                sched.step()
             total += loss.item()
         report = run_eval(model, val_dl, device)
         entry = {"epoch": epoch, "train_loss": total / max(1, len(train_dl)), "val": report, "secs": round(time.time() - t0, 1)}
@@ -106,7 +112,8 @@ def main(argv=None):
               f"val acc {report['accuracy']:.4f} @ threshold {report['threshold']:.3f}", flush=True)
         if report["auc"] > best_auc:
             best_auc = report["auc"]
-            extra = {"epoch": epoch, "val": report, "frames": args.frames, "threshold": report["threshold"]}
+            extra = {"epoch": epoch, "val": report, "frames": args.frames, "threshold": report["threshold"],
+                     "detector": detector, "encoder": args.encoder}
             save_checkpoint(model, str(out / "best.pt"), extra)
     (out / "history.json").write_text(json.dumps(history, indent=2))
     print(f"Best validation AUC: {best_auc:.4f} -> {out / 'best.pt'}")
