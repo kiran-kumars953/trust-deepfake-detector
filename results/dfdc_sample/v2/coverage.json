@@ -1,0 +1,20 @@
+{
+  "TRUST v2": {
+    "scored": 123,
+    "no_face": 0,
+    "accuracy_scored": 0.9186991869918699,
+    "accuracy_all": 0.9186991869918699
+  },
+  "TRUST v1": {
+    "scored": 107,
+    "no_face": 16,
+    "accuracy_scored": 0.9065420560747663,
+    "accuracy_all": 0.7886178861788617
+  },
+  "CNN+LSTM baseline": {
+    "scored": 107,
+    "no_face": 16,
+    "accuracy_scored": 0.8785046728971962,
+    "accuracy_all": 0.7642276422764228
+  }
+}
