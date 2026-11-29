@@ -7,10 +7,10 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/kiran-kumars953/trust-deepfake-detector/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/kiran-kumars953/trust-deepfake-detector/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F16%20%7C%20ViT--L%2F14-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
+![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F16%20%7C%20ViT--L%2F14-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)
 ![OpenCV](https://img.shields.io/badge/OpenCV-YuNet-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
 
 | **91.9%** | **0.968** | **0 / 123** | **~550×** |
 |:---:|:---:|:---:|:---:|
