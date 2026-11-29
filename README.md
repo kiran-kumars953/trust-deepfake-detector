@@ -4,25 +4,13 @@
 
 **Flags deepfake videos with a CLIP vision transformer while training less than 0.05% of its weights.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/kiran-kumars953/trust-deepfake-detector/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/kiran-kumars953/trust-deepfake-detector/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F16%20%7C%20ViT--L%2F14-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)
-![OpenCV](https://img.shields.io/badge/OpenCV-YuNet-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
-
-<p>
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" height="44" alt="Python" title="Python" />&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" height="44" alt="PyTorch" title="PyTorch" />&nbsp;
-  <img src="https://huggingface.co/front/assets/huggingface_logo.svg" height="44" alt="Hugging Face Transformers" title="Hugging Face Transformers" />&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opencv/opencv-original.svg" height="44" alt="OpenCV" title="OpenCV" />&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" height="44" alt="NumPy" title="NumPy" />&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/streamlit/streamlit-original.svg" height="44" alt="Streamlit" title="Streamlit" />&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" height="44" alt="Jupyter" title="Jupyter" />&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kaggle/kaggle-original.svg" height="44" alt="Kaggle" title="Kaggle" />&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/githubactions/githubactions-original.svg" height="44" alt="GitHub Actions" title="GitHub Actions" />&nbsp;
-</p>
+[![CI](https://img.shields.io/github/actions/workflow/status/kiran-kumars953/trust-deepfake-detector/ci.yml?branch=main&logo=githubactions&logoColor=white&label=CI)](https://github.com/kiran-kumars953/trust-deepfake-detector/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/CLIP-ViT--B%2F16%20%7C%20L%2F14-FFD21E?logo=huggingface&logoColor=FFD21E)
+![OpenCV](https://img.shields.io/badge/OpenCV-YuNet-5C3EE8?logo=opencv&logoColor=white)
+[![Kaggle](https://img.shields.io/badge/Kaggle-notebooks-20BEFF?logo=kaggle&logoColor=white)](notebooks/)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 | **91.9%** | **0.968** | **0 / 123** | **~550×** |
 |:---:|:---:|:---:|:---:|
