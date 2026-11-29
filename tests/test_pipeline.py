@@ -47,13 +47,14 @@ def test_train_then_evaluate(tmp_path, monkeypatch):
     out = tmp_path / "run"
     train.main(["--manifest", str(csv), "--cache", str(tmp_path / "cache"), "--out", str(out),
                 "--frames", "3", "--epochs", "2", "--batch", "2", "--workers", "0",
-                "--extract-workers", "1"])
+                "--extract-workers", "1", "--detector", "haar"])
     assert (out / "best.pt").exists()
     history = json.loads((out / "history.json").read_text())
     assert len(history) == 2 and all(np.isfinite(h["train_loss"]) for h in history)
 
     _, extra = load_checkpoint(str(out / "best.pt"))
     assert 0.0 <= extra["threshold"] <= 1.0
+    assert extra["detector"] == "haar"
 
     evaluate.main(["--model", str(out / "best.pt"), "--manifest", str(csv), "--split", "val",
                    "--frames", "3", "--out", str(tmp_path / "res")])
